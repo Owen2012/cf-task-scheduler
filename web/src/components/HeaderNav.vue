@@ -6,7 +6,7 @@
           <Zap class="w-5 h-5" />
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">CF Task Scheduler</h1>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">Task Scheduler</h1>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">{{ t('appSubtitle') }}</p>
         </div>
       </div>
