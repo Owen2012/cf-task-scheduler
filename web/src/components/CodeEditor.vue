@@ -1,16 +1,28 @@
 <template>
   <div class="rounded-xl overflow-hidden border border-slate-700/80 bg-[#282c34]">
-    <div v-if="language === 'json' && !readOnly" class="px-3 py-1.5 bg-[#21252b] border-b border-slate-700/70 flex items-center justify-between text-[11px]">
-      <span class="font-mono" :class="jsonStatus.valid ? 'text-emerald-400' : 'text-rose-400'">
+    <div v-if="(language === 'json' && !readOnly) || language === 'javascript'" class="px-3 py-1.5 bg-[#21252b] border-b border-slate-700/70 flex items-center justify-between text-[11px]">
+      <span v-if="language === 'json'" class="font-mono" :class="jsonStatus.valid ? 'text-emerald-400' : 'text-rose-400'">
         {{ jsonStatus.valid ? 'JSON OK' : jsonStatus.error }}
       </span>
-      <button
-        type="button"
-        @click="formatJson"
-        class="px-2 py-0.5 rounded bg-slate-700/70 hover:bg-slate-600 text-slate-200 font-medium cursor-pointer"
-      >
-        Format JSON
-      </button>
+      <span v-else class="font-mono text-slate-400">JavaScript</span>
+      <div class="flex items-center gap-2">
+        <button
+          v-if="language === 'json' && !readOnly"
+          type="button"
+          @click="formatJson"
+          class="px-2 py-0.5 rounded bg-slate-700/70 hover:bg-slate-600 text-slate-200 font-medium cursor-pointer"
+        >
+          Format JSON
+        </button>
+        <button
+          v-if="language === 'javascript'"
+          type="button"
+          @click="copyCode"
+          class="px-2 py-0.5 rounded bg-slate-700/70 hover:bg-slate-600 text-slate-200 font-medium cursor-pointer"
+        >
+          {{ copied ? '已复制' : '复制代码' }}
+        </button>
+      </div>
     </div>
     <div
       ref="containerRef"
@@ -104,6 +116,26 @@ const jsonStatus = computed(() => {
     return { valid: false, error: err.message };
   }
 });
+
+const copied = ref(false);
+
+async function copyCode() {
+  const text = props.modelValue || '';
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  copied.value = true;
+  setTimeout(() => { copied.value = false; }, 1500);
+}
 
 function formatJson() {
   const raw = (props.modelValue || '').trim();
