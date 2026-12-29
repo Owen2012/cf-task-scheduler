@@ -1,6 +1,6 @@
 export const i18nDict = {
   zh: {
-    appSubtitle: 'Cloudflare 边缘定时任务与在线脚本平台',
+    appSubtitle: '定时任务与在线脚本平台',
     navTasks: '任务管理',
     navLogs: '执行日志',
     navSettings: '系统设置',
