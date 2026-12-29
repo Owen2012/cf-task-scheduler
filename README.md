@@ -179,6 +179,7 @@ cf-task-scheduler/
 │   ├── crypto-secrets.js        # AES-256-GCM encryption & log redaction
 │   ├── cron.js                  # Vixie 5-part Cron parser with named fields & DST
 │   ├── db.js                    # D1 persistence, migrations & trace compaction
+│   ├── task-state.js            # Per-task persistent state API (D1 task_state + memory dry-run)
 │   ├── http-utils.js            # Security headers, cookies, auth & settings helpers
 │   ├── routes/                  # Modular REST API routes (auth, tasks, logs, secrets, settings)
 │   ├── sandbox/                 # Zero-Eval Acorn JS sandbox & built-in SDK utils
@@ -216,7 +217,7 @@ For task configuration guides and custom module instructions, see [examples/READ
 
 - **统一拆分工作台 (Unified Split-Pane Workbench)**：
   - **流程编排（单步 HTTP 与多步流水线）**：在同一画布上统一管理单步 HTTP 与多步 `STEPS` 流水线，支持在「单步 HTTP」与「多步工作流」之间无损切换。内置 HTTP 请求（含请求头、Query 参数、JSON / Form 表单 / 原始文本请求体、JSONPath 与正则与 Cookie 提取以及多维度断言）、JS 脚本、延时等待与消息通知四种步骤类型，具备自动 Cookie Jar 传递、条件分支（`when` 与 `skipIf`）、单步重试以及失败中断或跳过容错策略。
-  - **在线 JS 脚本沙盒（零 `eval` 运行）**：基于 `acorn` AST 解释执行的轻量沙盒，无需本地修改代码或重新部署即可在线编写现代 `async/await` JS 脚本。内置自动管理 Cookie 的 HTTP 客户端、常用加解密与时间工具集（支持 MD5、SHA 系列哈希、HMAC-SHA256 签名、日期时间格式化、正则提取及参数拼接）、多渠道通知接口与延时函数，同时提供 JS 与 SDK 联合自动补全和 JSON 实时校验格式化。
+  - **在线 JS 脚本沙盒（零 `eval` 运行）**：基于 `acorn` AST 解释执行的轻量沙盒，无需本地修改代码或重新部署即可在线编写现代 `async/await` JS 脚本。内置自动管理 Cookie 的 HTTP 客户端、常用加解密与时间工具集（支持 MD5、SHA 系列哈希、HMAC-SHA256 签名、日期时间格式化、正则提取及参数拼接）、多渠道通知接口、延时函数，以及**按任务隔离的持久化状态 `state`**（`await state.get(key)` / `state.set(key, value)` / `state.remove(key)` / `state.all()`，存在 D1 `task_state` 表，跨执行保留，单值上限 32KB；试运行使用内存版不落库），同时提供 JS 与 SDK 联合自动补全和 JSON 实时校验格式化。
   - **内置扩展模块 (Built-in Module)**：完全兼容 `src/modules/` 本地模块化任务注册机制。
   - **右栏 3-Tab 实时调试面板 (Sticky Inspector)**：
     1. **调试与追踪**：支持 **「试跑调试」**（`Ctrl + Enter`）、单卡 **「试跑至此」**（`stopAfterStepIndex`）、Webhook 入参模拟（`TRIGGER_QUERY` 与 `TRIGGER_PAYLOAD`），以及交互式 **JSON 树形拾取器**（悬停点击响应字段即可自动生成提取规则）。

@@ -54,6 +54,15 @@ CREATE TABLE IF NOT EXISTS settings (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Per-task persistent key/value state, accessed from JS sandbox via `state.*`
+CREATE TABLE IF NOT EXISTS task_state (
+    task_id INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL, -- JSON string
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (task_id, key)
+);
+
 CREATE TABLE IF NOT EXISTS secrets (
     key TEXT PRIMARY KEY,
     encrypted_value TEXT NOT NULL,

@@ -15,6 +15,7 @@
 
     <div v-if="showHelp" class="bg-slate-900 text-slate-200 rounded-xl p-3.5 text-[11px] font-mono space-y-1 leading-relaxed">
       <div><span class="text-sky-400">env</span> — 任务环境变量（已自动解密 &#123;&#123;SECRET.xxx&#125;&#125;）</div>
+      <div><span class="text-sky-400">state</span> — 任务级持久化存储：await state.get(key) / set(key, value) / remove(key) / all()（跨执行保留，按任务隔离）</div>
       <div><span class="text-sky-400">http.get/post/put/delete(url, &#123; headers, query, body, form &#125;)</span> &amp; <span class="text-sky-400">http.createClient()</span>（自带 CookieJar）</div>
       <div><span class="text-sky-400">utils</span> — md5(s), sha1(s), sha256(s), hmacSha256(k, s), base64Encode/Decode, today(tz), now(tz), pickRegex(txt, re)</div>
       <div><span class="text-sky-400">notify</span> — wecom(url, msg), feishu(url, text), bark(url, title, body), telegram(token, chatId, text)</div>

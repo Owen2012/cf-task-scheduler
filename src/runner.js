@@ -11,6 +11,7 @@ import { TASK_MODULES } from './modules/index.js';
 import { validateHttpUrl, dispatchNotifications } from './modules/http.js';
 import { runSandboxedJs } from './sandbox/js-sandbox.js';
 import { createHttpHelper, createTaskUtils } from './sandbox/utils.js';
+import { createTaskStateApi, createMemoryTaskStateApi } from './task-state.js';
 import { collectSensitiveValues, redactLogText } from './crypto-secrets.js';
 import * as db from './db.js';
 
@@ -210,6 +211,8 @@ export async function executeScript(script, envVars = {}, globalEnv = {}, option
   const fetchBound = typeof options.fetch === 'function' ? options.fetch : globalThis.fetch.bind(globalThis);
   const utils = createTaskUtils(timezone);
   const http = createHttpHelper(fetchBound, timeoutMs);
+  // Per-task persistent state; fall back to isolated memory store when no state API is supplied
+  const taskState = options.state || createMemoryTaskStateApi();
 
   const runnerContext = {
     console: customConsole,
@@ -219,6 +222,7 @@ export async function executeScript(script, envVars = {}, globalEnv = {}, option
     error: customConsole.error,
     env: resolvedEnv,
     secrets: secretsMap,
+    state: taskState,
     notify: notifyHelpers,
     sleep,
     fetch: fetchBound,
@@ -359,7 +363,8 @@ export async function runStoredTask(database, env, task, {
       timeoutMs,
       secrets: secretsMap,
       globalNotify,
-      taskName: task.name
+      taskName: task.name,
+      state: createTaskStateApi(database, task.id)
     });
     if (runResult.success || attempt > cappedRetries) break;
     await new Promise(resolve => setTimeout(resolve, Math.min(1000 * attempt, 3000)));

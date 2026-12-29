@@ -5,6 +5,7 @@
 import { getNextCronRun } from '../cron.js';
 import { executeScript, inferExecutionMode, runStoredTask } from '../runner.js';
 import { validateJsSyntax } from '../sandbox/js-sandbox.js';
+import { createMemoryTaskStateApi } from '../task-state.js';
 import {
   jsonResponse,
   readJsonBody,
@@ -300,7 +301,9 @@ export async function handleTaskRoutes(request, url, database, env, auth = null)
       timezone: tz,
       timeoutMs,
       secrets: secretsMap,
-      stopAfterStepIndex
+      stopAfterStepIndex,
+      // Dry-run keeps state in memory only, never touching real task_state rows
+      state: createMemoryTaskStateApi()
     });
 
     return jsonResponse(result);

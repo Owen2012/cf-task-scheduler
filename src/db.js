@@ -88,6 +88,15 @@ export async function initDb(db) {
       )
     `),
     db.prepare(`
+      CREATE TABLE IF NOT EXISTS task_state (
+        task_id INTEGER NOT NULL,
+        key TEXT NOT NULL,
+        value TEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (task_id, key)
+      )
+    `),
+    db.prepare(`
       CREATE TABLE IF NOT EXISTS secrets (
         key TEXT PRIMARY KEY,
         encrypted_value TEXT NOT NULL,
@@ -371,8 +380,37 @@ export async function updateTaskNextRunsBatch(db, updates) {
 export async function deleteTask(db, id) {
   await db.batch([
     db.prepare('DELETE FROM tasks WHERE id = ?').bind(id),
-    db.prepare('DELETE FROM task_logs WHERE task_id = ?').bind(id)
+    db.prepare('DELETE FROM task_logs WHERE task_id = ?').bind(id),
+    db.prepare('DELETE FROM task_state WHERE task_id = ?').bind(id)
   ]);
+}
+
+// Task state (per-task persistent key/value store, value is a JSON string)
+export async function getTaskState(db, taskId, key) {
+  const row = await db.prepare('SELECT value FROM task_state WHERE task_id = ? AND key = ?')
+    .bind(taskId, key)
+    .first();
+  return row ? row.value : null;
+}
+
+export async function setTaskState(db, taskId, key, valueJson) {
+  await db.prepare(`
+    INSERT INTO task_state (task_id, key, value, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(task_id, key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+  `).bind(taskId, key, valueJson).run();
+}
+
+export async function deleteTaskState(db, taskId, key) {
+  await db.prepare('DELETE FROM task_state WHERE task_id = ? AND key = ?')
+    .bind(taskId, key)
+    .run();
+}
+
+export async function getAllTaskState(db, taskId) {
+  const { results } = await db.prepare('SELECT key, value FROM task_state WHERE task_id = ?')
+    .bind(taskId)
+    .all();
+  return results || [];
 }
 
 export async function toggleTask(db, id, enabled, next_run_at) {

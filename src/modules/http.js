@@ -459,7 +459,8 @@ export async function runHttp(ctx) {
     timeoutMs = 25000,
     stopAfterStepIndex = null,
     sensitiveValues = [],
-    stepsTraceOut = null
+    stepsTraceOut = null,
+    state = null
   } = ctx;
 
   const builtinVars = buildBuiltinVars(timezone || 'Asia/Shanghai');
@@ -615,6 +616,7 @@ export async function runHttp(ctx) {
               error: stepLog,
               env,
               vars: contextVars,
+              state,
               cookies: cookieJar,
               http: jsHttp,
               utils,
