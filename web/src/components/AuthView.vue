@@ -17,7 +17,7 @@
     <form @submit.prevent="submitInit" class="space-y-4">
       <div>
         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t('username') }}</label>
-        <input v-model="initForm.username" type="text" autocomplete="username" required minlength="2" placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-900 outline-none transition" />
+        <input v-model="initForm.username" type="text" autocomplete="username" required minlength="2" placeholder="" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-900 outline-none transition" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t('initPassword') }}</label>
@@ -109,8 +109,8 @@ const lockCountdown = ref(0);
 const showRecovery = ref(false);
 const showInitPwd = ref(false);
 const showLoginPwd = ref(false);
-const initForm = ref({ username: 'admin', password: '', confirmPassword: '' });
-const loginForm = ref({ username: 'admin', password: '', recoveryKey: '' });
+const initForm = ref({ username: '', password: '', confirmPassword: '' });
+const loginForm = ref({ username: '', password: '', recoveryKey: '' });
 
 let lockTimer = null;
 
