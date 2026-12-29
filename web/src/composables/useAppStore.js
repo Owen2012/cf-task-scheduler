@@ -14,7 +14,7 @@ const taskRunning = ref({});
 
 const logs = ref([]);
 const logStats = ref({ filteredTotal: 0, totalRuns: 0, successRuns: 0 });
-const logFilters = ref({ taskId: '', status: '', triggerType: '', search: '', offset: 0, limit: 30 });
+const logFilters = ref({ taskId: '', status: '', triggerType: '', search: '', offset: 0, limit: 10 });
 
 const templates = ref({});
 const modules = ref([]);
