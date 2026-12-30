@@ -23,7 +23,11 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
-
+    // --- 新增：强制 HTTPS 跳转 ---
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.pathname === '/favicon.ico') {
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚡</text></svg>';
       return new Response(svg, {
