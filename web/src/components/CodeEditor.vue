@@ -49,6 +49,7 @@ import { json } from '@codemirror/lang-json';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { bracketMatching, indentOnInput, foldGutter, syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { closeBrackets, autocompletion } from '@codemirror/autocomplete';
+import { search } from '@codemirror/search';
 
 const SDK_COMPLETIONS = [
   { label: 'http.get', type: 'function', info: 'http.get(url, { headers, query }) -> { status, ok, data, text, cookies }' },
@@ -193,12 +194,77 @@ onMounted(() => {
       oneDark,
       langCompartment.of(getLanguageExt(props.language)),
       keymap.of([...workbenchShortcutKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap]),
+      // Ctrl/Cmd+F 查找：高亮全部匹配，Enter 下一个、Shift+Enter 上一个，自动滚动定位
+      search({ top: true }),
+      EditorState.phrases.of({
+        Find: '查找',
+        Replace: '替换',
+        next: '下一个',
+        previous: '上一个',
+        all: '全选',
+        'by word': '全词匹配',
+        'match case': '区分大小写',
+        regexp: '正则',
+        close: '关闭',
+        replace: '替换',
+        'replace all': '全部替换'
+      }),
       EditorState.tabSize.of(2),
       EditorState.readOnly.of(props.readOnly),
       props.placeholder ? cmPlaceholder(props.placeholder) : [],
       EditorView.theme({
         '&': { minHeight: props.height, maxHeight: props.maxHeight },
-        '.cm-scroller': { overflow: 'auto' }
+        '.cm-scroller': { overflow: 'auto' },
+        '.cm-panel.cm-search': {
+          backgroundColor: '#21252b',
+          borderTop: '1px solid #334155',
+          padding: '6px 8px',
+          fontSize: '12px',
+          color: '#e2e8f0'
+        },
+        '.cm-panel.cm-search .cm-textfield': {
+          backgroundColor: '#1e293b',
+          color: '#e2e8f0',
+          border: '1px solid #475569',
+          borderRadius: '6px',
+          padding: '2px 6px',
+          fontSize: '12px',
+          outline: 'none'
+        },
+        '.cm-panel.cm-search .cm-textfield:focus': {
+          borderColor: '#38bdf8'
+        },
+        '.cm-panel.cm-search .cm-button': {
+          backgroundImage: 'none',
+          backgroundColor: '#334155',
+          color: '#e2e8f0',
+          border: '1px solid #475569',
+          borderRadius: '6px',
+          padding: '2px 8px',
+          fontSize: '12px',
+          cursor: 'pointer'
+        },
+        '.cm-panel.cm-search .cm-button:hover': {
+          backgroundColor: '#475569'
+        },
+        '.cm-panel.cm-search label': {
+          color: '#cbd5e1',
+          fontSize: '11px'
+        },
+        '.cm-panel.cm-search [name=close]': {
+          color: '#94a3b8',
+          fontSize: '16px',
+          cursor: 'pointer'
+        },
+        '.cm-searchMatch': {
+          backgroundColor: 'rgba(250, 204, 21, 0.28)',
+          outline: '1px solid rgba(250, 204, 21, 0.5)',
+          borderRadius: '2px'
+        },
+        '.cm-searchMatch.cm-searchMatch-selected': {
+          backgroundColor: '#facc15',
+          color: '#0f172a'
+        }
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) {
