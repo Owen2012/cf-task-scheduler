@@ -49,7 +49,7 @@ import { json } from '@codemirror/lang-json';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { bracketMatching, indentOnInput, foldGutter, syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { closeBrackets, autocompletion } from '@codemirror/autocomplete';
-import { search } from '@codemirror/search';
+import { search, searchKeymap } from '@codemirror/search';
 
 const SDK_COMPLETIONS = [
   { label: 'http.get', type: 'function', info: 'http.get(url, { headers, query }) -> { status, ok, data, text, cookies }' },
@@ -193,7 +193,7 @@ onMounted(() => {
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
       oneDark,
       langCompartment.of(getLanguageExt(props.language)),
-      keymap.of([...workbenchShortcutKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap]),
+      keymap.of([...workbenchShortcutKeymap, ...searchKeymap, indentWithTab, ...defaultKeymap, ...historyKeymap]),
       // Ctrl/Cmd+F 查找：高亮全部匹配，Enter 下一个、Shift+Enter 上一个，自动滚动定位
       search({ top: true }),
       EditorState.phrases.of({
