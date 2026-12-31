@@ -156,7 +156,8 @@ export const i18nDict = {
     secPolicyVal: 'PBKDF2-SHA256 + AES-256-GCM + Zero-Eval JS 沙盒',
     timezone: '当前系统时区',
     retentionDaysLabel: '日志保留周期',
-    cronTrigger: '边缘 Cron 触发器'
+    cronTrigger: '边缘 Cron 触发器',
+    footerFriendLinks: '友情链接'
   },
   en: {
     appSubtitle: 'Cloudflare Edge Scheduler & Online Script Console',
@@ -315,6 +316,7 @@ export const i18nDict = {
     secPolicyVal: 'PBKDF2-SHA256 + AES-256-GCM + Zero-Eval JS Sandbox',
     timezone: 'Timezone',
     retentionDaysLabel: 'Log Retention',
-    cronTrigger: 'Edge Cron Trigger'
+    cronTrigger: 'Edge Cron Trigger',
+    footerFriendLinks: 'Friend Links'
   }
 };

@@ -44,6 +44,21 @@
       <SettingsView v-else />
     </main>
 
+    <footer
+      v-if="store.user.value"
+      class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 transition-colors"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        <span>{{ t('footerFriendLinks') }}:</span>
+        <a
+          href="https://bitwarden.yukey.wang/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sky-600 dark:text-sky-400 hover:underline font-medium"
+        >mywarden</a>
+      </div>
+    </footer>
+
     <LogsModal
       :log="activeLogModal"
       :timezone="store.timezone.value"
